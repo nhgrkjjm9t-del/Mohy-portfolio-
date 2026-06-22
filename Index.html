@@ -1,0 +1,701 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mohy Studio — استوديو محيي</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#0A0A0A',
+            surface: '#141414',
+            elevated: '#1E1E1E',
+            border: '#2A2A2A',
+            gold: '#C9A84C',
+            cream: '#F5F0E8',
+            muted: '#888888',
+            dim: '#555555',
+          },
+          fontFamily: {
+            display: ['Amiri', 'serif'],
+            body: ['Tajawal', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: #0A0A0A; }
+    body { background: #0A0A0A; color: #F5F0E8; font-family: 'Tajawal', sans-serif; overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #0A0A0A; }
+    ::-webkit-scrollbar-thumb { background: #C9A84C; border-radius: 2px; }
+
+    /* ── Utilities ── */
+    .gold-line { display: block; height: 1px; background: linear-gradient(270deg, transparent, #C9A84C, transparent); }
+    .gold-line-v { display: block; width: 1px; background: linear-gradient(180deg, transparent, #C9A84C, transparent); }
+    .eyebrow { font-family: 'Tajawal', sans-serif; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; color: #C9A84C; font-weight: 500; }
+
+    /* ── Nav ── */
+    #nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; transition: background 0.4s, backdrop-filter 0.4s; }
+    #nav.scrolled { background: rgba(10,10,10,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid #2A2A2A; }
+    .nav-link { font-family: 'Tajawal', sans-serif; font-size: 0.85rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: #888; transition: color 0.3s; position: relative; }
+    .nav-link::after { content: ''; position: absolute; bottom: -3px; left: 0; right: 0; height: 1px; background: #C9A84C; transform: scaleX(0); transform-origin: right; transition: transform 0.3s; }
+    .nav-link:hover { color: #F5F0E8; }
+    .nav-link:hover::after { transform: scaleX(1); }
+
+    /* ── Typography & Buttons ── */
+    .hero-name { font-family: 'Amiri', serif; font-weight: 700; font-size: clamp(3rem, 8vw, 6.5rem); line-height: 1.2; }
+    .hero-name em { font-style: italic; color: #C9A84C; font-weight: 400; }
+    #typing-cursor { display: inline-block; width: 3px; height: 1em; background: #C9A84C; margin-right: 4px; vertical-align: middle; animation: blink 0.9s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .btn-gold { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 2rem; border: 1px solid #C9A84C; color: #C9A84C; font-family: 'Tajawal', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none; position: relative; overflow: hidden; transition: color 0.4s; }
+    .btn-gold::before { content: ''; position: absolute; inset: 0; background: #C9A84C; transform: translateX(101%); transition: transform 0.4s cubic-bezier(0.77,0,0.175,1); }
+    .btn-gold:hover::before { transform: translateX(0); }
+    .btn-gold:hover { color: #0A0A0A; box-shadow: 0 0 20px rgba(201,168,76,0.3); }
+    .btn-gold span { position: relative; z-index: 1; }
+
+    .btn-ghost { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 2rem; border: 1px solid #2A2A2A; color: #888; font-family: 'Tajawal', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; text-decoration: none; transition: border-color 0.3s, color 0.3s; }
+    .btn-ghost:hover { border-color: #C9A84C; color: #F5F0E8; }
+    .section-title { font-family: 'Amiri', serif; font-weight: 700; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.3; }
+    .skill-tag { display: inline-flex; align-items: center; padding: 0.3rem 0.75rem; border: 1px solid #2A2A2A; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.08em; color: #888; transition: border-color 0.3s, color 0.3s; direction: ltr; }
+    .skill-tag:hover { border-color: #C9A84C; color: #C9A84C; }
+    .skill-tag.gold { border-color: #7A6230; color: #C9A84C; }
+
+    /* ── Cinematic Work Cards (3D Tilt & Living Scenes) ── */
+    .work-card { position: relative; cursor: pointer; perspective: 1500px; }
+    .card-visual-inner { width: 100%; height: 100%; position: relative; overflow: hidden; transform-style: preserve-3d; transition: transform 0.1s; border: 1px solid #2A2A2A; background: #0A0A0A; }
+    .work-card:hover .card-visual-inner { border-color: #C9A84C; }
+    .card-canvas { width: 100%; height: 100%; object-fit: cover; transition: transform 1.5s cubic-bezier(0.19, 1, 0.22, 1); }
+    .work-card:hover .card-canvas { transform: scale(1.08); }
+    
+    .living-img { width: 100%; height: 100%; object-fit: cover; animation: cinematicPan 20s infinite alternate ease-in-out; filter: brightness(0.65) contrast(1.2) saturate(1.1); transition: filter 0.8s ease; }
+    .work-card:hover .living-img { filter: brightness(0.9) contrast(1.2) saturate(1.2); transform: scale(1.08); }
+    @keyframes cinematicPan { 0% { transform: scale(1.05) translate(0, 0); } 100% { transform: scale(1.15) translate(-2%, -2%); } }
+
+    .film-grain { position: absolute; inset: 0; pointer-events: none; z-index: 10; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E"); }
+    .light-leak { position: absolute; inset: 0; pointer-events: none; z-index: 15; mix-blend-mode: screen; background: linear-gradient(45deg, transparent 30%, rgba(201,168,76,0.15) 50%, transparent 70%); background-size: 200% 200%; animation: lightSweep 10s infinite linear; }
+    @keyframes lightSweep { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    
+    .work-card-overlay { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5,5,5,0.95) 0%, rgba(5,5,5,0.4) 40%, transparent 100%); opacity: 0.9; transition: opacity 0.5s; display: flex; align-items: flex-end; padding: 2rem; transform: translateZ(30px); z-index: 20; }
+    .work-card:hover .work-card-overlay { opacity: 1; }
+    .cinematic-wipe { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); }
+
+    /* ── Services ── */
+    .service-card { background: #141414; border: 1px solid #2A2A2A; padding: 2rem; position: relative; overflow: hidden; transition: border-color 0.4s, transform 0.3s; }
+    .service-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(270deg, #C9A84C, #E2C97E); transform: scaleX(0); transform-origin: right; transition: transform 0.5s cubic-bezier(0.77,0,0.175,1); }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card:hover { border-color: #3A3A3A; transform: translateY(-2px); }
+
+    /* ── Animations & Details ── */
+    .fade-up { opacity: 0; transform: translateY(32px); }
+    .reveal { opacity: 0; }
+    body::after { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9999; opacity: 0.35; }
+    
+    /* ── 3D Laptop Elements ── */
+    #laptop-rig { transform-origin: 50% 25%; }
+    .glow-drop { filter: drop-shadow(0 0 25px rgba(201,168,76,0.8)); }
+    .screen-reflection { background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 45%, rgba(255,255,255,0.01) 100%); }
+    .screen-grid { background-image: linear-gradient(rgba(201, 168, 76, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(201, 168, 76, 0.04) 1px, transparent 1px); background-size: 3px 3px; }
+
+    /* ── Cinematic Cursor & Touch/Click Masterpiece ── */
+    @media (pointer: fine) { body, a, button, .work-card, .service-card, input, textarea { cursor: none !important; } }
+    #cursor-dot, #cursor-ring { position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; z-index: 10000; display: none; }
+    @media (pointer: fine) { #cursor-dot, #cursor-ring { display: block; } }
+    #cursor-dot { width: 6px; height: 6px; background: #FFF2A8; box-shadow: 0 0 10px #C9A84C, 0 0 20px #C9A84C; transition: transform 0.2s; }
+    #cursor-ring { width: 40px; height: 40px; border: 1.5px solid rgba(201,168,76,0.5); box-shadow: inset 0 0 10px rgba(201,168,76,0.2), 0 0 15px rgba(201,168,76,0.2); transition: width 0.3s, height 0.3s, border-color 0.3s, background-color 0.3s; }
+    
+    .click-flash { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; width: 50px; height: 50px; background: radial-gradient(circle, rgba(255,242,168,0.8) 0%, transparent 70%); transform: translate(-50%, -50%); mix-blend-mode: screen; border-radius: 50%; }
+    .click-ripple { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; border-radius: 50%; border: 2px solid #C9A84C; transform: translate(-50%, -50%); box-shadow: 0 0 25px rgba(201,168,76,0.6), inset 0 0 15px rgba(201,168,76,0.3); mix-blend-mode: screen; }
+    .click-ripple-2 { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; border-radius: 50%; border: 1px solid rgba(255, 242, 168, 0.9); transform: translate(-50%, -50%); box-shadow: 0 0 15px rgba(255, 242, 168, 0.5); mix-blend-mode: screen; }
+    .click-spark { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; width: 3px; height: 3px; border-radius: 50%; background: #FFF2A8; box-shadow: 0 0 8px #C9A84C, 0 0 15px #FFF2A8; transform: translate(-50%, -50%); }
+    .cinematic-title { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  </style>
+</head>
+
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav id="nav" class="px-6 md:px-12 py-5">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <a href="#hero-sequence" class="flex items-center gap-3 group">
+      <!-- Premium Gold Foil Logo -->
+      <svg viewBox="-5 -5 110 110" class="w-10 h-10 drop-shadow-[0_0_10px_rgba(201,168,76,0.3)] transition-transform duration-500 group-hover:scale-105">
+        <defs>
+          <linearGradient id="goldNav" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#F2D06B" />
+            <stop offset="30%" stop-color="#A67B27" />
+            <stop offset="50%" stop-color="#FFF2A8" />
+            <stop offset="70%" stop-color="#C2942D" />
+            <stop offset="100%" stop-color="#735212" />
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="none" stroke="url(#goldNav)" stroke-width="3"/>
+        <text x="50" y="72" text-anchor="middle" fill="url(#goldNav)" font-family="Cormorant Garamond, serif" font-size="64" font-weight="700">M</text>
+      </svg>
+      <div class="flex flex-col justify-center text-left" dir="ltr">
+        <span class="text-transparent bg-clip-text bg-gradient-to-b from-[#F2D06B] via-[#FFF2A8] to-[#C2942D] font-display text-xl font-bold tracking-widest uppercase leading-none drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]">MOHY</span>
+        <span class="text-transparent bg-clip-text bg-gradient-to-b from-[#F2D06B] to-[#A67B27] font-display text-[0.65rem] font-bold tracking-[0.35em] uppercase leading-none mt-1 pl-1">STUDIO</span>
+      </div>
+    </a>
+
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#about" class="nav-link">نبذة عني</a>
+      <a href="#works" class="nav-link">أعمالي</a>
+      <a href="#services" class="nav-link">خدماتي</a>
+      <a href="#contact" class="nav-link">تواصل معي</a>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <a href="#contact" class="hidden md:inline-flex btn-gold">
+        <span>لنبدأ العمل</span><span style="transform: rotate(180deg);">→</span>
+      </a>
+      <button id="menu-toggle" class="md:hidden p-2 text-muted hover:text-cream" aria-label="Menu">
+        <svg id="menu-icon" width="22" height="16" viewBox="0 0 22 16" stroke="currentColor" stroke-width="1.5">
+          <line x1="0" y1="1" x2="22" y2="1"/><line x1="4" y1="8" x2="22" y2="8"/><line x1="8" y1="15" x2="22" y2="15"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div id="mobile-menu" class="fixed inset-0 z-50 flex flex-col items-center justify-center hidden bg-void/95 backdrop-blur-xl">
+  <button id="menu-close" class="absolute top-5 left-6 text-muted hover:text-cream text-2xl">✕</button>
+  <div class="flex flex-col items-center gap-8">
+    <a href="#about" class="font-display text-4xl font-bold text-cream hover:text-gold mobile-nav-link">نبذة عني</a>
+    <a href="#works" class="font-display text-4xl font-bold text-cream hover:text-gold mobile-nav-link">أعمالي</a>
+    <a href="#services" class="font-display text-4xl font-bold text-cream hover:text-gold mobile-nav-link">خدماتي</a>
+    <a href="#contact" class="font-display text-4xl font-bold text-cream hover:text-gold mobile-nav-link">تواصل معي</a>
+  </div>
+</div>
+
+<!-- ══════════ THE 3D LAPTOP HERO EXPERIENCE ══════════ -->
+<section id="hero-sequence" style="height: 400vh; position: relative;">
+  <div class="sticky top-0 left-0 w-full h-screen overflow-hidden bg-void flex items-center justify-center z-10" id="sticky-view">
+    <canvas id="hero-canvas" class="absolute inset-0 z-0 pointer-events-none opacity-50"></canvas>
+
+    <div id="hero-content" class="absolute inset-0 z-20 flex flex-col justify-center px-6 md:px-12 max-w-7xl mx-auto w-full pointer-events-none text-start">
+      <div class="grid md:grid-cols-12 gap-6 items-center">
+        <div class="md:col-span-8 pointer-events-auto">
+          <div class="flex items-center gap-3 mb-8 fade-up" id="h-loc">
+            <span class="eyebrow text-dim">التصميم · البرمجة · التسويق</span>
+            <span class="gold-line" style="width:60px;"></span>
+          </div>
+          <h1 class="hero-name mb-4 fade-up" id="h-name">نصنع الفخامة<br/><em class="relative inline-block mt-2">الرقمية.</em></h1>
+          
+          <div class="font-body text-gold mt-6 mb-8 flex items-center fade-up text-sm md:text-lg font-bold" id="h-role">
+            <span class="text-gold-dim ml-2">‹</span>
+            <span id="typed-text"></span><span id="typing-cursor"></span>
+          </div>
+          
+          <p class="text-muted text-base md:text-lg leading-relaxed max-w-2xl mb-10 fade-up" id="h-bio">
+            أنا محمد محيي. أدمج بين الهندسة المعمارية للأكواد والعبقرية الفنية، لأخلق تجارب رقمية تأسر الحواس وهويات بصرية لا تُنسى.
+          </p>
+          
+          <div class="flex flex-wrap gap-4 fade-up" id="h-cta">
+            <a href="#works" class="btn-gold" style="pointer-events: auto;"><span>شاهد أعمالي</span><span style="transform: rotate(90deg) translateX(2px);">←</span></a>
+          </div>
+        </div>
+        
+        <div class="hidden md:flex md:col-span-4 flex-col items-start gap-6">
+          <div class="expertise-stat fade-up text-start">
+            <div class="font-display text-5xl font-bold text-gold">+٣</div>
+            <div class="eyebrow text-dim mt-2">سنوات من الخبرة</div>
+          </div>
+          <span class="gold-line-v" style="height:48px; margin-right:auto;"></span>
+          <div class="expertise-stat fade-up text-start">
+            <div class="font-display text-5xl font-bold text-gold">+٢٠</div>
+            <div class="eyebrow text-dim mt-2">مشروع تم إنجازه</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="absolute bottom-12 left-1/2 translate-x-1/2 flex flex-col items-center gap-2 opacity-50 fade-up" id="h-scroll">
+        <span class="eyebrow text-dim" style="font-size:0.6rem;">اسحب للأسفل</span>
+        <div class="w-px h-12 bg-gradient-to-b from-gold to-transparent animate-pulse"></div>
+      </div>
+    </div>
+
+    <!-- 3D LAPTOP RIG -->
+    <div id="laptop-rig" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[95vw] md:w-[85vw] max-w-[1200px] aspect-[1.6] z-30 pointer-events-none" style="perspective: 3000px;">
+      <div id="laptop-group" class="w-full h-full relative" style="transform-style: preserve-3d; transform: rotateX(60deg) scale(0.65) translateY(150%); opacity: 0;">
+        <!-- LID -->
+        <div id="laptop-lid" class="absolute bottom-[50%] left-0 w-full h-[50%] origin-bottom rounded-t-2xl md:rounded-t-3xl transition-shadow shadow-[0_-20px_50px_rgba(0,0,0,0.5)]" style="transform-style: preserve-3d; transform: rotateX(-179.5deg);">
+          <div class="absolute inset-0 bg-gradient-to-b from-[#1a1a1a] to-[#0f0f0f] rounded-t-2xl md:rounded-t-3xl shadow-2xl flex items-center justify-center border border-[#333]" style="transform: translateZ(-1.5px);">
+            <svg viewBox="-5 -5 110 110" class="w-20 h-20 opacity-30 transform rotate-180 drop-shadow-[0_0_15px_rgba(201,168,76,0.3)]">
+              <defs>
+                <linearGradient id="goldBack" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#F2D06B" /><stop offset="30%" stop-color="#A67B27" /><stop offset="50%" stop-color="#FFF2A8" /><stop offset="70%" stop-color="#C2942D" /><stop offset="100%" stop-color="#735212" />
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="46" fill="none" stroke="url(#goldBack)" stroke-width="2.5"/>
+              <text x="50" y="72" text-anchor="middle" fill="url(#goldBack)" font-family="Cormorant Garamond, serif" font-size="64" font-weight="700">M</text>
+            </svg>
+            <div class="absolute inset-0 rounded-t-2xl md:rounded-t-3xl bg-gradient-to-b from-transparent to-black/60"></div>
+          </div>
+
+          <div class="absolute inset-0 bg-[#050505] rounded-t-2xl md:rounded-t-3xl border-[8px] md:border-[16px] border-[#0a0a0a] overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.9)]" style="transform: translateZ(1.5px); backface-visibility: hidden;">
+            <div class="absolute top-[3px] md:top-[6px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-[#050505] border border-[#1a1a1a] z-50 shadow-[inset_0_0_2px_#000] flex items-center justify-center">
+              <div class="w-[30%] h-[30%] bg-[#0f0f3a] rounded-full"></div>
+            </div>
+            <div class="relative w-full h-full bg-[#020202] overflow-hidden flex flex-col items-center justify-center shadow-[inset_0_0_30px_rgba(0,0,0,1)]">
+              <div class="absolute inset-0 screen-grid z-0"></div>
+              <div id="laptop-screen-content" class="flex flex-col items-center justify-center opacity-0 scale-95 relative z-10 w-full h-full p-2 md:p-6">
+                <svg viewBox="-5 -5 110 110" class="mb-3 md:mb-4 w-16 h-16 md:w-28 md:h-28 drop-shadow-[0_0_25px_rgba(201,168,76,0.5)]">
+                  <defs>
+                    <linearGradient id="goldScreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#F2D06B" /><stop offset="25%" stop-color="#8B6508" /><stop offset="50%" stop-color="#FFF2A8" /><stop offset="75%" stop-color="#DAA520" /><stop offset="100%" stop-color="#593E0A" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="50" cy="50" r="46" fill="none" stroke="url(#goldScreen)" stroke-width="2.5"/>
+                  <text x="50" y="72" text-anchor="middle" fill="url(#goldScreen)" font-family="Cormorant Garamond, serif" font-size="64" font-weight="700">M</text>
+                </svg>
+                <h2 class="text-transparent bg-clip-text bg-gradient-to-b from-[#F2D06B] via-[#FFF2A8] to-[#8B6508] font-display text-4xl md:text-[5.5rem] font-bold tracking-widest uppercase drop-shadow-[0_5px_15px_rgba(0,0,0,1)]" style="line-height: 1;">MOHY</h2>
+                <h3 class="text-transparent bg-clip-text bg-gradient-to-b from-[#F2D06B] to-[#A67B27] font-display text-lg md:text-3xl font-medium tracking-[0.45em] uppercase mt-1 md:mt-2 pl-2 md:pl-3 drop-shadow-[0_3px_8px_rgba(0,0,0,1)]">STUDIO</h3>
+                <div class="mt-5 md:mt-8 font-body font-bold text-[0.55rem] md:text-xs text-[#C2942D] tracking-widest flex items-center gap-2 md:gap-3 bg-[#C9A84C]/5 px-4 py-1.5 md:py-2.5 rounded-full border border-gold/20 backdrop-blur-sm shadow-[0_0_20px_rgba(0,0,0,0.5)]">
+                  تم بدء تشغيل النظام
+                  <span class="block w-2 h-2 md:w-2.5 md:h-2.5 bg-[#F2D06B] rounded-full animate-pulse shadow-[0_0_10px_#F2D06B]"></span>
+                </div>
+              </div>
+              <div class="absolute inset-0 screen-reflection pointer-events-none z-20"></div>
+              <div id="screen-flare" class="absolute inset-0 bg-gold mix-blend-screen opacity-0 z-30 pointer-events-none"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BASE -->
+        <div id="laptop-base" class="absolute top-[50%] left-0 w-full h-[50%] origin-top rounded-b-2xl md:rounded-b-3xl bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] border-b border-l border-r border-[#222] shadow-[0_40px_80px_rgba(0,0,0,0.95)] flex flex-col items-center pt-3 md:pt-6" style="transform-style: preserve-3d;">
+          <div class="w-[85%] h-[55%] bg-[#080808] rounded-md md:rounded-lg border border-[#000] shadow-[inset_0_3px_15px_rgba(0,0,0,1)] relative overflow-hidden mb-3 md:mb-5">
+            <div class="absolute inset-1 md:inset-2" style="background-color: #121212; background-image: linear-gradient(90deg, transparent 93%, #050505 93%), linear-gradient(180deg, transparent 80%, #050505 80%); background-size: 3.5% 16.66%; border-radius: 4px; opacity: 0.8;"></div>
+          </div>
+          <div class="w-[35%] h-[28%] bg-[#111] rounded-sm md:rounded-md border-t border-[#2a2a2a] border-b border-[#050505] border-l border-[#0a0a0a] border-r border-[#0a0a0a] shadow-[inset_0_2px_5px_rgba(0,0,0,0.8)]"></div>
+          <div class="absolute inset-0 bg-[#030303] rounded-b-2xl md:rounded-b-3xl pointer-events-none" style="transform: translateZ(-18px); border-bottom: 1px solid #1a1a1a;"></div>
+        </div>
+      </div>
+    </div>
+    <div id="transition-overlay" class="absolute inset-0 bg-[#0A0A0A] pointer-events-none opacity-0 z-40"></div>
+  </div>
+</section>
+
+
+<!-- ══════════ ABOUT ══════════ -->
+<section id="about" class="py-24 md:py-32 relative z-50 bg-void border-t border-border mt-[-2px]">
+  <div class="max-w-7xl mx-auto px-6 md:px-12">
+    <div class="grid md:grid-cols-12 gap-8 md:gap-16 items-start">
+      <div class="md:col-span-5 text-start">
+        <span class="eyebrow block mb-6 reveal">نبذة عني</span>
+        <h2 class="section-title mb-6 cinematic-title">حيث يلتقي المنطق<br/><em class="text-gold" style="font-style:normal;">ببراعة التنفيذ</em></h2>
+        <span class="gold-line block mb-8 reveal" style="width:80px;"></span>
+        <p class="text-muted leading-relaxed mb-6 reveal text-base md:text-lg">
+          من مدينة ميت غمر العريقة، أعمل كمطور ومصمم متعدد التخصصات. في النهار، أقوم بهندسة واجهات رقمية دقيقة وعالية الأداء، وفي المساء أصنع هويات بصرية وأنظمة جمالية ذات ثقل ومعنى.
+        </p>
+        <p class="text-muted leading-relaxed reveal text-base md:text-lg">
+          يقع عملي في نقطة التقاطع بين التكنولوجيا والجمال. أؤمن أن أفضل المنتجات الرقمية هي تلك التي يصعب فيها التفرقة بين سحر التصميم وقوة الكود — حيث يخدم كل قرار وظيفته وشعوره في آن واحد.
+        </p>
+      </div>
+
+      <div class="md:col-span-7">
+        <div class="border border-border p-6 md:p-8 relative hover:border-gold-dim transition-colors mb-6 reveal text-start">
+          <div class="absolute -top-px -left-px w-5 h-5 border-t border-l border-gold"></div>
+          <div class="flex items-center gap-3 mb-5">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <polyline points="5,4 1,9 5,14" stroke="#C9A84C" stroke-width="1.2" fill="none"/><polyline points="13,4 17,9 13,14" stroke="#C9A84C" stroke-width="1.2" fill="none"/><line x1="10" y1="2" x2="8" y2="16" stroke="#C9A84C" stroke-width="1.2"/>
+            </svg>
+            <span class="eyebrow" style="font-size:0.75rem;">تطوير الويب وهندسة البرمجيات</span>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1" dir="ltr"><span class="text-gold">95%</span><span class="text-cream font-mono">HTML5 · CSS3 · JS</span></div>
+              <div class="h-px bg-border mt-1 w-full"><div class="h-px bg-gradient-to-l from-gold-dim to-gold skill-fill float-right" data-w="95%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1" dir="ltr"><span class="text-gold">92%</span><span class="text-cream font-mono">Tailwind CSS</span></div>
+              <div class="h-px bg-border mt-1 w-full"><div class="h-px bg-gradient-to-l from-gold-dim to-gold skill-fill float-right" data-w="92%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1" dir="ltr"><span class="text-gold">80%</span><span class="text-cream font-mono">Python (Systems)</span></div>
+              <div class="h-px bg-border mt-1 w-full"><div class="h-px bg-gradient-to-l from-gold-dim to-gold skill-fill float-right" data-w="80%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="border border-border p-6 md:p-8 relative hover:border-gold-dim transition-colors reveal text-start">
+          <div class="absolute -top-px -left-px w-5 h-5 border-t border-l border-gold"></div>
+          <div class="flex items-center gap-3 mb-5">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <circle cx="9" cy="9" r="7" stroke="#C9A84C" stroke-width="1.2"/><circle cx="9" cy="9" r="2.5" fill="#C9A84C" opacity="0.4"/><line x1="9" y1="2" x2="9" y2="4" stroke="#C9A84C" stroke-width="1.2"/><line x1="14" y1="5.5" x2="12.5" y2="6.5" stroke="#C9A84C" stroke-width="1.2"/>
+            </svg>
+            <span class="eyebrow" style="font-size:0.75rem;">التصميم الجرافيكي والتسويق</span>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1" dir="ltr"><span class="text-gold">90%</span><span class="text-cream font-mono">Brand Identity & UI/UX</span></div>
+              <div class="h-px bg-border mt-1 w-full"><div class="h-px bg-gradient-to-l from-gold-dim to-gold skill-fill float-right" data-w="90%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1" dir="ltr"><span class="text-gold">88%</span><span class="text-cream font-mono">Typography & Visuals</span></div>
+              <div class="h-px bg-border mt-1 w-full"><div class="h-px bg-gradient-to-l from-gold-dim to-gold skill-fill float-right" data-w="88%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1" dir="ltr"><span class="text-gold">85%</span><span class="text-cream font-mono">Meta Ads & Performance</span></div>
+              <div class="h-px bg-border mt-1 w-full"><div class="h-px bg-gradient-to-l from-gold-dim to-gold skill-fill float-right" data-w="85%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CINEMATIC SELECTED WORKS ══════════ -->
+<section id="works" class="py-24 md:py-32 relative z-50 bg-void overflow-hidden">
+  <div class="max-w-7xl mx-auto px-6 md:px-12 text-start">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-24 gap-6">
+      <div>
+        <span class="eyebrow block mb-4 reveal">أعمال مختارة</span>
+        <h2 class="section-title cinematic-title">مشاريع تتحدث<br/>عن <em class="text-gold" style="font-style:normal;">نفسها</em></h2>
+      </div>
+      <a href="#contact" class="btn-ghost mt-6 md:mt-0 self-start md:self-auto reveal">ابدأ مشروعك ←</a>
+    </div>
+
+    <!-- Cinematic Asymmetric Parallax Gallery -->
+    <div class="flex flex-col gap-12 md:gap-24">
+
+      <div class="work-card w-full h-[60vh] md:h-[80vh] parallax-item" data-speed="1.1">
+        <div class="card-visual-inner cinematic-wipe">
+          <img src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?q=80&w=1200&auto=format&fit=crop" onerror="this.src='https://images.pexels.com/photos/262047/pexels-photo-262047.jpeg?auto=compress&cs=tinysrgb&w=1200'" alt="Cloud Kitchen" class="living-img" loading="lazy" />
+          <div class="film-grain"></div><div class="light-leak" style="animation-delay: 0s;"></div>
+          <div class="work-card-overlay flex-col justify-end items-start text-right">
+            <div class="w-full" dir="ltr">
+              <p class="text-gold font-mono text-sm tracking-widest mb-2 text-left">BRAND IDENTITY</p>
+              <h3 class="text-4xl md:text-6xl font-light text-cream mb-4" style="font-family: 'Cormorant Garamond', serif;">Cloud Kitchen</h3>
+              <p class="text-cream text-lg max-w-xl text-left font-body">Premium visual system with luxury dark navy and gold aesthetic, delivering an unforgettable gastronomic brand experience.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+        <div class="work-card aspect-[4/5] parallax-item md:mt-16" data-speed="0.95">
+          <div class="card-visual-inner cinematic-wipe">
+            <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=800&auto=format&fit=crop" onerror="this.src='https://images.pexels.com/photos/3165335/pexels-photo-3165335.jpeg?auto=compress&cs=tinysrgb&w=800'" alt="Brew Point" class="living-img" loading="lazy" />
+            <div class="film-grain"></div><div class="light-leak" style="animation-delay: -2s;"></div>
+            <div class="work-card-overlay justify-start"><div dir="ltr" class="w-full"><p class="text-gold font-mono text-xs tracking-widest mb-1 text-left">VISUAL IDENTITY</p><h3 class="text-3xl font-light text-cream mb-2" style="font-family: 'Cormorant Garamond', serif;">Brew Point</h3><p class="text-cream text-sm text-left font-body">Complete brand system and 3D packaging mockups.</p></div></div>
+          </div>
+        </div>
+        <div class="work-card aspect-[4/5] parallax-item" data-speed="1.05">
+          <div class="card-visual-inner cinematic-wipe">
+            <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=800&auto=format&fit=crop" onerror="this.src='https://images.pexels.com/photos/3993444/pexels-photo-3993444.jpeg?auto=compress&cs=tinysrgb&w=800'" alt="Barber POS" class="living-img" loading="lazy" />
+            <div class="film-grain"></div><div class="light-leak" style="animation-delay: -4s;"></div>
+            <div class="work-card-overlay justify-start"><div dir="ltr" class="w-full"><p class="text-gold font-mono text-xs tracking-widest mb-1 text-left">SOFTWARE PRODUCT</p><h3 class="text-3xl font-light text-cream mb-2" style="font-family: 'Cormorant Garamond', serif;">Barber POS</h3><p class="text-cream text-sm text-left font-body">Python POS system with smart queue and management.</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col md:flex-row gap-8 md:gap-12 items-center">
+        <!-- Hamo Salon Custom Canvas -->
+        <div class="work-card w-full md:w-3/5 aspect-[16/10] parallax-item" data-speed="1">
+          <div class="card-visual-inner cinematic-wipe">
+            <canvas class="card-canvas" id="canvas-hamo-custom" width="800" height="500"></canvas>
+            <div class="film-grain"></div><div class="light-leak" style="animation-delay: -1s;"></div>
+            <div class="work-card-overlay justify-start"><div dir="ltr" class="w-full"><p class="text-gold font-mono text-xs tracking-widest mb-1 text-left">PERFORMANCE MARKETING</p><h3 class="text-3xl font-light text-cream mb-2" style="font-family: 'Cormorant Garamond', serif;">Hamo Salon</h3><p class="text-cream text-sm text-left font-body">Hyper-targeted Meta campaign maximizing local reach.</p></div></div>
+          </div>
+        </div>
+        <div class="work-card w-full md:w-2/5 aspect-square parallax-item md:mt-24" data-speed="1.15">
+          <div class="card-visual-inner cinematic-wipe">
+            <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=800&auto=format&fit=crop" onerror="this.src='https://images.pexels.com/photos/1732414/pexels-photo-1732414.jpeg?auto=compress&cs=tinysrgb&w=800'" alt="Aura Real Estate" class="living-img" loading="lazy" />
+            <div class="film-grain"></div><div class="light-leak" style="animation-delay: -3s;"></div>
+            <div class="work-card-overlay justify-start"><div dir="ltr" class="w-full"><p class="text-gold font-mono text-xs tracking-widest mb-1 text-left">WEB DEVELOPMENT</p><h3 class="text-3xl font-light text-cream mb-2" style="font-family: 'Cormorant Garamond', serif;">Aura Real Estate</h3><p class="text-cream text-sm text-left font-body">Luxury platform with advanced filtering and 3D tours.</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="work-card w-full md:w-4/5 mx-auto aspect-[16/9] parallax-item" data-speed="0.9">
+        <div class="card-visual-inner cinematic-wipe">
+          <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1200&auto=format&fit=crop" onerror="this.src='https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg?auto=compress&cs=tinysrgb&w=1200'" alt="Nexus Tech" class="living-img" loading="lazy" />
+          <div class="film-grain"></div><div class="light-leak" style="animation-delay: -5s;"></div>
+          <div class="work-card-overlay justify-start"><div dir="ltr" class="w-full"><p class="text-gold font-mono text-xs tracking-widest mb-1 text-left">FULL-STACK E-COMMERCE</p><h3 class="text-4xl font-light text-cream mb-2" style="font-family: 'Cormorant Garamond', serif;">Nexus Tech</h3><p class="text-cream text-sm text-left font-body">High-conversion tech store with seamless checkout experience.</p></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ SERVICES ══════════ -->
+<section id="services" class="py-24 md:py-32 relative z-50 bg-gradient-to-b from-void to-[#0D0D0D]">
+  <div class="max-w-7xl mx-auto px-6 md:px-12 text-start">
+    <div class="mb-16 text-center">
+      <span class="eyebrow block mb-4 reveal">بماذا أتميز</span>
+      <h2 class="section-title cinematic-title">خدمات مصممة<br/><em class="text-gold" style="font-style:normal;">للتأثير القوي</em></h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="service-card reveal text-right">
+        <div class="w-12 h-12 border border-border flex items-center justify-center mb-5 group-hover:border-gold transition-colors mr-0 ml-auto"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="1" y="3" width="20" height="15" rx="1" stroke="#C9A84C" stroke-width="1.2"/><line x1="1" y1="7" x2="21" y2="7" stroke="#C9A84C" stroke-width="1.2"/><circle cx="4" cy="5" r="0.8" fill="#C9A84C"/><circle cx="7" cy="5" r="0.8" fill="#C9A84C"/></svg></div>
+        <h3 class="font-display text-3xl font-bold text-cream mb-3">تطوير الويب</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6">برمجة واجهات أمامية بأداء فائق الدقة (Pixel-perfect) باستخدام أحدث التقنيات مثل HTML, CSS, JavaScript و Tailwind.</p>
+      </div>
+      <div class="service-card reveal" style="border-top-color:#C9A84C;">
+        <div class="w-12 h-12 border border-gold-dim flex items-center justify-center mb-5 mr-0 ml-auto"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9" stroke="#C9A84C" stroke-width="1.2"/><path d="M7 11 L11 7 L15 11 L11 15 Z" stroke="#C9A84C" stroke-width="1.2" fill="none"/></svg></div>
+        <h3 class="font-display text-3xl font-bold text-cream mb-3">التصميم الجرافيكي</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6">بناء أنظمة هوية بصرية استراتيجية من الفكرة وحتى التنفيذ — الشعارات، الطباعة، أنظمة الألوان، والتغليف.</p>
+        <div class="absolute top-4 left-4 border border-gold-dim px-2 py-0.5 text-[0.6rem] text-gold uppercase tracking-wider font-bold">مطلوب بكثرة</div>
+      </div>
+      <div class="service-card reveal text-right">
+        <div class="w-12 h-12 border border-border flex items-center justify-center mb-5 mr-0 ml-auto"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><polyline points="2,16 7,10 12,13 18,5" stroke="#C9A84C" stroke-width="1.2" fill="none"/><circle cx="18" cy="5" r="2" stroke="#C9A84C" stroke-width="1.2"/></svg></div>
+        <h3 class="font-display text-3xl font-bold text-cream mb-3">التسويق الرقمي</h3>
+        <p class="text-muted text-sm leading-relaxed mb-6">حملات إعلانية مبنية على البيانات عبر منصات (Meta) مع استهداف دقيق للجمهور لضمان أعلى عائد على الاستثمار.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER & CONTACT ══════════ -->
+<section id="contact" class="py-24 md:py-32 relative z-50 bg-void border-t border-border">
+  <div class="max-w-7xl mx-auto px-6 md:px-12 text-start">
+    <div class="grid md:grid-cols-2 gap-12 md:gap-20 items-center">
+      <div>
+        <span class="eyebrow block mb-4 reveal">تواصل معي الآن</span>
+        <h2 class="section-title mb-6 cinematic-title">هل أنت مستعد للبدء<br/>في <em class="text-gold" style="font-style:normal;">مشروعك؟</em></h2>
+        <span class="gold-line block mb-8 reveal" style="width:80px;"></span>
+        <p class="text-muted text-base leading-relaxed mb-8 reveal max-w-md">سواء كنت تحتاج إلى موقع إلكتروني دقيق الصنع، أو هوية بصرية متميزة، أو حملة إعلانية مستهدفة — أنا مستعد لبنائها معك.</p>
+        
+        <div class="reveal bg-surface border border-border p-6 md:p-8 relative">
+          <div class="absolute -top-px -right-px w-5 h-5 border-t border-r border-gold"></div>
+          <p class="eyebrow text-dim mb-4">بيانات التواصل المباشر</p>
+          <div class="flex flex-col gap-3 mb-8">
+            <a href="tel:+201204880070" class="block font-display text-3xl md:text-4xl text-cream hover:text-gold transition-colors tracking-wide font-bold w-fit" style="direction: ltr;">+20 120 488 0070</a>
+            <a href="mailto:mmmmohy37@gmail.com" class="block font-body text-lg md:text-xl text-[#E2C97E] hover:text-gold transition-colors tracking-widest w-fit" style="direction: ltr;">mmmmohy37@gmail.com</a>
+          </div>
+          <div class="flex flex-wrap gap-4">
+            <a href="https://wa.me/201204880070" target="_blank" rel="noopener" class="btn-gold"><span>راسلني واتساب</span><span style="margin-right: 8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="inline-block -mt-1"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm0 22C6.486 22 2 17.514 2 12S6.486 2 12 2s10 4.486 10 10-4.486 10-10 10z"/></svg></span></a>
+            <a href="mailto:mmmmohy37@gmail.com" class="btn-ghost">إرسال إيميل</a>
+          </div>
+        </div>
+      </div>
+      <div class="reveal grid grid-cols-2 gap-4">
+        <a href="#" class="border border-border p-6 flex flex-col items-center justify-center gap-3 hover:border-gold transition-colors group"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="text-dim group-hover:text-gold transition-colors"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg><span class="font-mono text-xs text-muted group-hover:text-cream font-bold">GitHub</span></a>
+        <a href="#" class="border border-border p-6 flex flex-col items-center justify-center gap-3 hover:border-gold transition-colors group"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="text-dim group-hover:text-gold transition-colors"><path d="M0 4.5h7.5c2.1 0 3.8 1.7 3.8 3.8S9.6 12 7.5 12H0V4.5zM0 12h8.3c2.3 0 4.2 1.9 4.2 4.2S10.6 20.5 8.3 20.5H0V12zM2.3 6.8V9.8H7c.8 0 1.5-.7 1.5-1.5S7.8 6.8 7 6.8H2.3zM2.3 14.2v3h5.7c.8 0 1.5-.7 1.5-1.5s-.7-1.5-1.5-1.5H2.3zM16 3.5h5.5v1.5H16V3.5zM14 11c0-3.3 2.7-6 6-6s6 2.7 6 6v.8h-9.7c.3 1.4 1.5 2.4 3 2.4 1 0 1.9-.5 2.5-1.2l1.7 1.2c-1 1.3-2.5 2.2-4.2 2.2-3.3 0-6-2.7-6-5.4zM16.3 10h7.5c-.3-1.4-1.5-2.4-3-2.4-1.5.1-2.7 1.1-3 2.4z"/></svg><span class="font-mono text-xs text-muted group-hover:text-cream font-bold">Behance</span></a>
+        <a href="#" class="border border-border p-6 flex flex-col items-center justify-center gap-3 hover:border-gold transition-colors group"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="text-dim group-hover:text-gold transition-colors"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span class="font-mono text-xs text-muted group-hover:text-cream font-bold">LinkedIn</span></a>
+        <a href="#" class="border border-border p-6 flex flex-col items-center justify-center gap-3 hover:border-gold transition-colors group"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-dim group-hover:text-gold transition-colors"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span class="font-body text-xs text-muted group-hover:text-cream font-bold">معرض الأعمال</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="border-t border-border py-8 bg-void relative z-50">
+  <div class="max-w-7xl mx-auto px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-6">
+    <div class="flex items-center gap-3 group">
+      <svg viewBox="-5 -5 110 110" class="w-12 h-12 drop-shadow-[0_0_10px_rgba(201,168,76,0.2)]">
+        <defs><linearGradient id="goldFooter" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#F2D06B" /><stop offset="30%" stop-color="#A67B27" /><stop offset="50%" stop-color="#FFF2A8" /><stop offset="70%" stop-color="#C2942D" /><stop offset="100%" stop-color="#735212" /></linearGradient></defs>
+        <circle cx="50" cy="50" r="46" fill="none" stroke="url(#goldFooter)" stroke-width="2.5"/>
+        <text x="50" y="72" text-anchor="middle" fill="url(#goldFooter)" font-family="Cormorant Garamond, serif" font-size="64" font-weight="700">M</text>
+      </svg>
+      <div class="flex flex-col justify-center text-left" dir="ltr">
+        <span class="text-transparent bg-clip-text bg-gradient-to-b from-[#F2D06B] to-[#C2942D] font-display text-xl font-bold tracking-widest uppercase leading-none">MOHY</span>
+        <span class="text-transparent bg-clip-text bg-gradient-to-b from-[#F2D06B] to-[#A67B27] font-display text-[0.65rem] font-bold tracking-[0.35em] uppercase leading-none mt-1 pl-1">STUDIO</span>
+      </div>
+    </div>
+    <p class="text-dim font-body text-sm font-bold">© 2026 محمد محيي. جميع الحقوق محفوظة.</p>
+  </div>
+</footer>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- ══════════ SCRIPTS ══════════ -->
+<script>
+gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+heroTl.fromTo('#h-loc', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8 }, 0.4)
+      .fromTo('#h-name', { opacity: 0, y: 40, skewY: 2 }, { opacity: 1, y: 0, skewY: 0, duration: 1 }, 0.7)
+      .fromTo('#h-role', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, 1.2)
+      .fromTo('#h-bio', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, 1.4)
+      .fromTo('#h-cta', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7 }, 1.6)
+      .fromTo('.expertise-stat', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.15 }, 1.2);
+
+const roles = ['مطور واجهات أمامية', 'مصمم جرافيك وهويات', 'مسوق رقمي'];
+let roleIdx = 0, charIdx = 0, isDeleting = false;
+const typedEl = document.getElementById('typed-text');
+function typeEffect() {
+  const current = roles[roleIdx];
+  typedEl.textContent = isDeleting ? current.substring(0, charIdx - 1) : current.substring(0, charIdx + 1);
+  charIdx += isDeleting ? -1 : 1;
+  if (!isDeleting && charIdx === current.length) { setTimeout(() => { isDeleting = true; typeEffect(); }, 2000); return; }
+  if (isDeleting && charIdx === 0) { isDeleting = false; roleIdx = (roleIdx + 1) % roles.length; }
+  setTimeout(typeEffect, isDeleting ? 40 : 80);
+}
+setTimeout(typeEffect, 1800);
+
+const laptopTl = gsap.timeline({ scrollTrigger: { trigger: '#hero-sequence', start: 'top top', end: 'bottom bottom', scrub: 1.5 } });
+laptopTl.to(['#hero-content'], { opacity: 0, y: -80, duration: 2, ease: 'power2.inOut' }, 0)
+        .to('#hero-canvas', { opacity: 0.05, duration: 2 }, 0)
+        .to('#laptop-group', { y: '55%', opacity: 1, scale: 0.95, duration: 2.5, ease: 'power2.inOut' }, 0.5);
+laptopTl.to('#laptop-lid', { rotateX: -60, duration: 3.5, ease: 'power2.inOut' }, 1.8)
+        .to('#laptop-screen-content', { opacity: 1, scale: 1, duration: 1.5, ease: 'power2.out' }, 3.5);
+laptopTl.to({}, { duration: 1.5 });
+laptopTl.to('#laptop-rig', { scale: 65, duration: 4.5, ease: 'power3.inOut' }, "+=0")
+        .to('#screen-flare', { opacity: 1, duration: 2 }, "-=3.5")
+        .to('#transition-overlay', { opacity: 1, duration: 1.5 }, "-=1.5");
+
+// Cinematic Sounds
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioContext();
+function playBootSound() {
+  if(audioCtx.state === 'suspended') return; 
+  const osc1 = audioCtx.createOscillator(); const gain1 = audioCtx.createGain();
+  osc1.connect(gain1); gain1.connect(audioCtx.destination);
+  osc1.type = 'sine'; osc1.frequency.setValueAtTime(55, audioCtx.currentTime); 
+  gain1.gain.setValueAtTime(0, audioCtx.currentTime); gain1.gain.linearRampToValueAtTime(0.4, audioCtx.currentTime + 0.5); gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 3);
+  osc1.start(); osc1.stop(audioCtx.currentTime + 3);
+  [440, 554.37, 659.25].forEach((freq, i) => {
+    const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + 0.2 + (i*0.1));
+    gain.gain.setValueAtTime(0, audioCtx.currentTime + 0.2 + (i*0.1)); gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.3 + (i*0.1)); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 2.5);
+    osc.start(audioCtx.currentTime + 0.2 + (i*0.1)); osc.stop(audioCtx.currentTime + 2.5);
+  });
+}
+function playCloseSound() {
+  if(audioCtx.state === 'suspended') return;
+  const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.type = 'sine'; osc.frequency.setValueAtTime(300, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.8);
+  gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.8);
+  osc.start(); osc.stop(audioCtx.currentTime + 0.8);
+}
+let isLaptopOpen = false;
+ScrollTrigger.create({
+  trigger: '#hero-sequence', start: 'top -5%',
+  onEnter: () => { if(!isLaptopOpen) { playBootSound(); isLaptopOpen = true; } },
+  onLeaveBack: () => { if(isLaptopOpen) { playCloseSound(); isLaptopOpen = false; } }
+});
+
+// Cursor Effects
+const cursorDot = document.getElementById('cursor-dot');
+const cursorRing = document.getElementById('cursor-ring');
+let mx = window.innerWidth / 2, my = window.innerHeight / 2; let rx = mx, ry = my;
+if (window.matchMedia("(pointer: fine)").matches) {
+  window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; gsap.to(cursorDot, { x: mx, y: my, duration: 0.1 }); });
+  gsap.ticker.add(() => { rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15; gsap.set(cursorRing, { x: rx, y: ry }); });
+  document.querySelectorAll('a, button, .work-card, .service-card, input, textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => { gsap.to(cursorDot, { scale: 0, duration: 0.2 }); gsap.to(cursorRing, { width: 56, height: 56, backgroundColor: 'rgba(201,168,76,0.05)', borderColor: '#C9A84C', duration: 0.3 }); });
+    el.addEventListener('mouseleave', () => { gsap.to(cursorDot, { scale: 1, duration: 0.2 }); gsap.to(cursorRing, { width: 40, height: 40, backgroundColor: 'transparent', borderColor: 'rgba(201,168,76,0.5)', duration: 0.3 }); });
+  });
+}
+window.addEventListener('pointerdown', e => {
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  const x = e.clientX; const y = e.clientY;
+  const flash = document.createElement('div'); flash.className = 'click-flash'; document.body.appendChild(flash);
+  gsap.set(flash, { x: x, y: y, scale: 0, opacity: 1 }); gsap.to(flash, { scale: 2.5, opacity: 0, duration: 0.6, ease: 'power3.out', onComplete: () => flash.remove() });
+  const r1 = document.createElement('div'); r1.className = 'click-ripple'; document.body.appendChild(r1);
+  const r2 = document.createElement('div'); r2.className = 'click-ripple-2'; document.body.appendChild(r2);
+  gsap.fromTo(r1, { x: x, y: y, width: 0, height: 0, opacity: 1 }, { width: 180, height: 180, opacity: 0, duration: 1, ease: 'power2.out', onComplete: () => r1.remove() });
+  gsap.fromTo(r2, { x: x, y: y, width: 0, height: 0, opacity: 0.8 }, { width: 100, height: 100, opacity: 0, duration: 1.2, delay: 0.05, ease: 'power2.out', onComplete: () => r2.remove() });
+  for (let i = 0; i < 8; i++) {
+    const spark = document.createElement('div'); spark.className = 'click-spark'; document.body.appendChild(spark);
+    const angle = (Math.PI * 2 / 8) * i + (Math.random() * 0.5); const dist = 40 + Math.random() * 60;
+    gsap.set(spark, { x: x, y: y, scale: Math.random() * 1.5 + 0.5 });
+    gsap.to(spark, { x: x + Math.cos(angle) * dist, y: y + Math.sin(angle) * dist, opacity: 0, scale: 0, duration: 0.6 + Math.random() * 0.5, ease: 'power3.out', onComplete: () => spark.remove() });
+  }
+  if(cursorRing) gsap.fromTo(cursorRing, { scale: 0.7 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1.5, 0.3)' });
+});
+
+gsap.utils.toArray('.reveal').forEach(el => { gsap.fromTo(el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none none' }}); });
+gsap.utils.toArray('.cinematic-title').forEach(title => { gsap.fromTo(title, { clipPath: 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%)', x: 20 }, { clipPath: 'polygon(100% 0, 0 0, 0 100%, 100% 100%)', x: 0, duration: 1.2, ease: 'power3.inOut', scrollTrigger: { trigger: title, start: 'top 85%', toggleActions: 'play none none none' }}); });
+gsap.utils.toArray('.cinematic-wipe').forEach(wrapper => { gsap.fromTo(wrapper, { clipPath: "polygon(0 100%, 100% 100%, 100% 100%, 0 100%)" }, { clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)", duration: 1.5, ease: "power4.inOut", scrollTrigger: { trigger: wrapper, start: "top 85%" } }); });
+
+if (window.innerWidth > 768) {
+  gsap.utils.toArray('.parallax-item').forEach(item => { const speed = item.getAttribute('data-speed') || 1; gsap.to(item, { y: (i, target) => (1 - speed) * (ScrollTrigger.maxScroll(window) - (target.offsetTop)), ease: "none", scrollTrigger: { trigger: item, start: "top bottom", end: "bottom top", scrub: 0.5 } }); });
+}
+
+document.querySelectorAll('.work-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    if(window.innerWidth < 768) return;
+    const rect = card.getBoundingClientRect(); const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+    const centerX = rect.width / 2; const centerY = rect.height / 2; const rotateX = ((y - centerY) / centerY) * -4; const rotateY = ((x - centerX) / centerX) * 4;
+    gsap.to(card.querySelector('.card-visual-inner'), { rotationX: rotateX, rotationY: rotateY, ease: 'power2.out', duration: 0.4 });
+  });
+  card.addEventListener('mouseleave', () => { gsap.to(card.querySelector('.card-visual-inner'), { rotationX: 0, rotationY: 0, ease: 'power2.out', duration: 0.8 }); });
+});
+
+gsap.utils.toArray('.skill-fill').forEach(bar => { ScrollTrigger.create({ trigger: bar, start: 'top 90%', onEnter: () => { bar.style.width = '0%'; gsap.to(bar, { width: bar.dataset.w, duration: 1.5, ease: 'power3.out' }); }}); });
+
+const nav = document.getElementById('nav'); window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 40));
+const mobMenu = document.getElementById('mobile-menu'); document.getElementById('menu-toggle').onclick = () => { mobMenu.classList.remove('hidden'); gsap.fromTo(mobMenu, {opacity:0}, {opacity:1, duration:0.3}); };
+document.getElementById('menu-close').onclick = closeMenu; document.querySelectorAll('.mobile-nav-link').forEach(l => l.onclick = closeMenu);
+function closeMenu() { gsap.to(mobMenu, {opacity:0, duration:0.2, onComplete:()=>mobMenu.classList.add('hidden')}); }
+
+(function() {
+  const canvas = document.getElementById('hero-canvas'); const ctx = canvas.getContext('2d'); let W, H, rainCols = [];
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+  for (let i = 0; i < Math.floor(W/18); i++) rainCols[i] = Math.random() * -H;
+  function draw() {
+    ctx.clearRect(0, 0, W, H); ctx.font = '11px JetBrains Mono';
+    for (let i = 0; i < rainCols.length; i++) {
+      ctx.fillStyle = `rgba(201,168,76, ${Math.random() > 0.9 ? 0.3 : 0.05})`; ctx.fillText('01', i * 18, rainCols[i]);
+      if (rainCols[i] > H && Math.random() > 0.97) rainCols[i] = 0; rainCols[i] += 10;
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+function drawHamoSalonCustom(id) {
+  const cvs = document.getElementById(id); if(!cvs) return; const ctx = cvs.getContext('2d'); const W = cvs.width, H = cvs.height;
+  const bgGrad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, W*0.8);
+  bgGrad.addColorStop(0, '#2a2522'); bgGrad.addColorStop(1, '#050505'); ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+  for(let i=0; i<4000; i++) { ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.015)' : 'rgba(0,0,0,0.1)'; ctx.fillRect(Math.random()*W, Math.random()*H, 2, 2); }
+  const startX = W/2 - 220; const startY = H/2 - 60; const pw = 45; const ph = 120;
+  const poleGrad = ctx.createLinearGradient(startX, 0, startX+pw, 0); poleGrad.addColorStop(0, '#e0e0e0'); poleGrad.addColorStop(0.3, '#ffffff'); poleGrad.addColorStop(0.8, '#cccccc'); poleGrad.addColorStop(1, '#999999');
+  ctx.save(); ctx.beginPath(); ctx.roundRect(startX, startY, pw, ph, 25); ctx.clip(); ctx.fillStyle = poleGrad; ctx.fillRect(startX, startY, pw, ph);
+  ctx.lineWidth = 20;
+  for(let i = -60; i < ph + 60; i += 34) { ctx.strokeStyle = (i / 34) % 2 === 0 ? '#b71c1c' : '#0d47a1'; ctx.beginPath(); ctx.moveTo(startX - 10, startY + i); ctx.lineTo(startX + pw + 10, startY + i + 25); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.roundRect(startX + 6, startY + 5, 8, ph - 10, 10); ctx.fill(); ctx.restore();
+  const silverGrad = ctx.createLinearGradient(startX-10, 0, startX+pw+10, 0); silverGrad.addColorStop(0, '#555'); silverGrad.addColorStop(0.3, '#ddd'); silverGrad.addColorStop(0.6, '#aaa'); silverGrad.addColorStop(1, '#333');
+  ctx.fillStyle = silverGrad; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+  ctx.beginPath(); ctx.roundRect(startX - 5, startY - 15, pw + 10, 25, 12); ctx.fill(); ctx.beginPath(); ctx.arc(startX + pw/2, startY - 15, pw/2, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(startX - 5, startY + ph - 10, pw + 10, 25, 12); ctx.fill(); ctx.beginPath(); ctx.arc(startX + pw/2, startY + ph + 15, pw/2, 0, Math.PI); ctx.fill();
+  const textX = startX + 75; ctx.font = '900 55px "Inter", sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.fillText('Hamo Salon', textX, startY + 45);
+  const goldGrad = ctx.createLinearGradient(0, startY + 50, 0, startY + 110); goldGrad.addColorStop(0, '#F2D06B'); goldGrad.addColorStop(0.5, '#FFF2A8'); goldGrad.addColorStop(1, '#8B6508');
+  ctx.font = '900 65px "Tajawal", "Amiri", sans-serif'; ctx.fillStyle = goldGrad; ctx.fillText('صالون حمو', textX, startY + 110);
+  ctx.strokeStyle = goldGrad; ctx.lineWidth = 2; ctx.shadowColor = 'transparent';
+  ctx.beginPath(); ctx.moveTo(textX, startY + 140); ctx.lineTo(textX + 90, startY + 140); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(textX + 220, startY + 140); ctx.lineTo(textX + 310, startY + 140); ctx.stroke();
+  ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(textX + 110, startY + 128); ctx.lineTo(textX + 130, startY + 152); ctx.stroke(); ctx.beginPath(); ctx.moveTo(textX + 130, startY + 128); ctx.lineTo(textX + 110, startY + 152); ctx.stroke();
+  ctx.beginPath(); ctx.arc(textX + 106, startY + 124, 5, 0, Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(textX + 134, startY + 124, 5, 0, Math.PI*2); ctx.stroke();
+  ctx.fillStyle = goldGrad; ctx.fillRect(textX + 150, startY + 132, 16, 22); ctx.fillRect(textX + 154, startY + 125, 8, 7); 
+  ctx.beginPath(); ctx.moveTo(textX + 154, startY + 128); ctx.lineTo(textX + 138, startY + 124); ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillRect(textX + 185, startY + 130, 12, 24); ctx.fillRect(textX + 181, startY + 125, 20, 8);
+}
+drawHamoSalonCustom('canvas-hamo-custom');
+</script>
+</body>
+</html>
+
+
+```
